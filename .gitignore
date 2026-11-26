@@ -27,6 +27,9 @@ latex/*.out
 latex/*.spl
 latex/*.synctex.gz
 latex/*.toc
+latex/*.nav
+latex/*.snm
+latex/*.vrb
 # The compiled manuscript is a build artefact; the figures under
 # analysis/output/figures are outputs the paper \includegraphics and stay
 # tracked, so this is scoped to latex/ rather than a blanket *.pdf.

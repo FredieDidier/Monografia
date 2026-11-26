@@ -1,0 +1,596 @@
+%==============================================================================
+% Education and Employment Exits During COVID-19: Evidence from Brazil
+% Slides for ANPEC 2026 (Encontro Nacional de Economia, Area 13)
+% Session of 16 December 2026, 15:45-17:30, four papers: ~15 minutes of talk.
+%
+% Compile from latex/:  latexmk -pdf slides_anpec2026.tex
+%
+% As in paper.tex, every number from the analysis comes from numbers.tex and
+% every figure from analysis/output/figures; nothing from the pipeline is typed
+% by hand. Figures quoted from other sources (OECD, BLS) are cited on the slide.
+%==============================================================================
+
+\documentclass[aspectratio=169,10pt,t]{beamer}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[sfdefault,lining]{FiraSans}
+\usepackage{newtxsf}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+% Square legend swatches for bar charts. Defined here because a # inside a
+% frame body is read as a macro parameter.
+\pgfplotsset{barlegend/.style={legend image code/.code={%
+  \fill[##1] (0cm,-0.1cm) rectangle (0.25cm,0.15cm);}}}
+% Value labels on dot charts, on a white patch so they can cross a grid line
+\tikzset{gaplabel/.style={above=3pt, font=\scriptsize, fill=white,
+  inner sep=1pt}}
+\usepackage{appendixnumberbeamer}
+
+\graphicspath{{../analysis/output/figures/}}
+\input{../analysis/output/tables/numbers}
+
+%------------------------------------------------------------------------------
+% Theme: clean academic. Black on white, no coloured boxes, gray hairlines.
+% The paper's two colours are reserved for data (no college / college), so
+% that any chart drawn here reads like the paper's figures.
+%------------------------------------------------------------------------------
+\definecolor{edublue}{HTML}{1B6CA8}   % COL_NOCOLLEGE in _config.R
+\definecolor{edured}{HTML}{D1495B}    % COL_COLLEGE
+\definecolor{ink}{HTML}{1A1A1A}
+\definecolor{muted}{HTML}{6B6B6B}
+\definecolor{rulegray}{HTML}{BFBFBF}
+
+\setbeamercolor{normal text}{fg=ink,bg=white}
+\setbeamercolor{structure}{fg=ink}
+\setbeamercolor{frametitle}{fg=ink}
+\setbeamercolor{title}{fg=ink}
+\setbeamercolor{alerted text}{fg=ink}
+\setbeamerfont{alerted text}{series=\bfseries}
+\setbeamercolor{footline}{fg=muted}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+\setbeamerfont{footline}{size=\scriptsize}
+\setbeamersize{text margin left=10mm,text margin right=10mm}
+\setbeamertemplate{navigation symbols}{}
+
+\setbeamertemplate{itemize item}{\color{muted}\raisebox{0.2ex}{\rule{0.36em}{0.36em}}}
+\setbeamertemplate{itemize subitem}{\color{muted}\textendash}
+\setbeamertemplate{enumerate item}{\bfseries\insertenumlabel.}
+\let\olditemize\itemize
+\renewcommand{\itemize}{\olditemize\addtolength{\itemsep}{0.3em}}
+\let\oldenumerate\enumerate
+\renewcommand{\enumerate}{\oldenumerate\addtolength{\itemsep}{0.3em}}
+
+\makeatletter
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip\vskip5mm
+  \begin{beamercolorbox}[wd=\paperwidth,leftskip=\beamer@leftmargin,
+                         rightskip=\beamer@rightmargin plus 1fil]{frametitle}%
+    \usebeamerfont{frametitle}\insertframetitle\par
+  \end{beamercolorbox}%
+  \nointerlineskip\vskip1.6mm
+  \hbox{\hspace*{\beamer@leftmargin}{\color{rulegray}%
+    \rule{\dimexpr\paperwidth-\beamer@leftmargin-\beamer@rightmargin\relax}{0.4pt}}}%
+  \vskip-1.5mm
+}
+\makeatother
+
+\setbeamertemplate{footline}{%
+  \leavevmode\hbox to\paperwidth{\hspace*{10mm}%
+    \usebeamerfont{footline}\usebeamercolor[fg]{footline}%
+    \insertshorttitle\hfill\insertframenumber\,/\,\inserttotalframenumber
+    \hspace*{10mm}}%
+  \vskip4mm
+}
+
+% Emphasis and structure, all in black and gray
+\newcommand{\hl}[1]{\textbf{#1}}
+\newcommand{\source}[1]{\par\vfill{\scriptsize\color{muted}#1\par}}
+% Column heading: a bold label over a gray hairline
+\newcommand{\colhead}[1]{{\bfseries #1\par}\vspace{1mm}%
+  {\color{rulegray}\hrule height 0.4pt}\vspace{1.5mm}}
+% Take-away: a plain paragraph under a gray hairline
+\newcommand{\takeaway}[1]{{\color{rulegray}\hrule height 0.4pt}\vspace{2.5mm}%
+  #1\par}
+
+%------------------------------------------------------------------------------
+\title{Education and Employment Exits During COVID-19:\\ Evidence from Brazil}
+\subtitle{}
+\author{Francisco Cavalcanti \and Fredie Didier \and Gustavo Gonzaga}
+\date{16 December 2026}
+\makeatletter\def\insertshorttitle{Education and Employment Exits During COVID-19}\makeatother
+%------------------------------------------------------------------------------
+
+\begin{document}
+
+%==============================================================================
+% 1. Title
+%==============================================================================
+\begin{frame}[plain]
+  \vspace*{6mm}
+  {\usebeamercolor[fg]{title}\fontsize{22}{27}\selectfont\bfseries
+   Education and Employment Exits\\ During COVID-19: Evidence from Brazil\par}
+  \vspace{4mm}
+  {\color{rulegray}\hrule height 0.4pt}
+  \vspace{7mm}
+  {\large Francisco Cavalcanti\par}
+  {\small\color{muted}PIMES, Federal University of Pernambuco (UFPE)\par}
+  \vspace{2.5mm}
+  {\large Fredie Didier\par}
+  {\small\color{muted}Instituto Brasileiro de Ensino, Desenvolvimento e Pesquisa (IDP)\par}
+  \vspace{2.5mm}
+  {\large Gustavo Gonzaga\par}
+  {\small\color{muted}Department of Economics, PUC-Rio\par}
+  \vfill
+  {\small ANPEC 2026 \textperiodcentered{} Encontro Nacional de Economia
+   \textperiodcentered{} \'Area 13, Economia do Trabalho\par}
+  {\small\color{muted}16 December 2026\par}
+  \vspace*{2mm}
+\end{frame}
+
+%==============================================================================
+% 2. Motivation
+%==============================================================================
+\begin{frame}{Schooling protects jobs, and COVID-19 first widened the gap}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.45\textwidth}
+      \vspace{2mm}
+      \begin{itemize}
+        \item \textbf{Schooling protects jobs.} OECD unemployment at ages
+          25--34: 4.9\% with tertiary education, 12.8\% below upper secondary.
+        \item \textbf{COVID-19 first widened the gap.} US unemployment rose
+          12 pp without college, 5.5 pp for graduates.
+        \item \textbf{Why}: human capital, more stable jobs and sectors, tasks
+          compatible with remote work; causal evidence in Beuermann et al.\
+          (2024).
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \begin{axis}[
+            width=7.0cm, height=5.6cm,
+            ybar, bar width=17pt, enlarge x limits=0.45,
+            ymin=0, ymax=19,
+            symbolic x coords={hs,ba}, xtick=data,
+            xticklabels={{High school,\\ no college}, {Bachelor's\\ or higher}},
+            xticklabel style={align=center, font=\small},
+            ylabel={Unemployment rate (\%)}, ylabel style={font=\small},
+            yticklabel style={font=\small},
+            axis x line*=bottom, axis y line*=left,
+            ymajorgrids, grid style={rulegray},
+            nodes near coords, every node near coord/.append style={font=\scriptsize},
+            legend style={at={(0.97,0.97)}, anchor=north east, draw=none,
+                          font=\small, legend columns=1,
+                          cells={anchor=west}},
+            barlegend,
+          ]
+          \addplot[fill=black!20, draw=none] coordinates {(hs,3.7) (ba,1.9)};
+          \addplot[fill=black!65, draw=none] coordinates {(hs,15.9) (ba,7.4)};
+          \legend{February 2020, May 2020}
+        \end{axis}
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+  \source{Sources: OECD (2023), \textit{Education at a Glance}, Indicator A3;
+    BLS, Current Population Survey, seasonally adjusted, ages 25+.}
+\end{frame}
+
+%==============================================================================
+% 3. Why Brazil
+%==============================================================================
+\begin{frame}{Brazil: an emergency response split by formality}
+  Informal workers: \ShareInformal\% of employment, \hl{\RawExitInformal\%}
+  quarterly exit rate (formal: \RawExitFormal\%).
+  \vspace{5mm}
+
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.46\textwidth}
+      \colhead{Aux\'ilio Emergencial: cash transfer}
+      \begin{itemize}\setlength{\itemsep}{2pt}
+        \item April 2020 to October 2021
+        \item Informal workers, unemployed, low-income
+        \item R\$600/month at first; $\approx$68 million people
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \colhead{Job-preservation programme (BEm)}
+      \begin{itemize}\setlength{\itemsep}{2pt}
+        \item MP 936/2020, later Law 14,020/2020
+        \item Formal firms cut hours and wages or suspend contracts
+        \item Government pays part of the UI entitlement
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \vspace{7mm}
+
+  \takeaway{One required a formal contract, the other essentially its
+    absence. Schooling predicts formality, so \textbf{a policy split by
+    formality is a policy split by education.}}
+\end{frame}
+
+%==============================================================================
+% 4. This paper
+%==============================================================================
+\begin{frame}{This paper: did schooling keep protecting workers?}
+  \vspace{2mm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.42\textwidth}
+      \colhead{What we do}
+      \begin{itemize}
+        \item Follow \Nind{} workers quarter to quarter in the
+          \textit{PNAD Cont\'inua} rotating panel, \QfirstLab--\QlastLab.
+        \item Estimate the adjusted probability of leaving employment, by
+          education and quarter.
+        \item Split the gap: \emph{where} graduates work, and the risk they
+          face \emph{inside} the same kind of job.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.54\textwidth}
+      \colhead{What we find}
+      \begin{enumerate}
+        \item Unadjusted, graduates always leave employment less:
+          \RawExitCol\% against \RawExitNoCol\% per quarter.
+        \item Adjusted, the education advantage \hl{disappears for six
+          quarters} (2020Q2--2021Q3), then returns.
+        \item The robust finding is the \textbf{disappearance}, not a
+          reversal of sign.
+        \item Concentrated among \textbf{informal private employees}, through
+          exits from the labour force.
+      \end{enumerate}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%==============================================================================
+% 5. Data
+%==============================================================================
+\begin{frame}{Data: a quarterly panel of Brazilian workers}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \colhead{\textit{PNAD Cont\'inua} and the linked panel}
+      \begin{itemize}
+        \item IBGE household survey; each household is interviewed in five
+          consecutive quarters.
+        \item No person identifier: we link people with the stage-3 algorithm
+          of \textit{Data Zoom} (household, sex, birth date, fuzzy match).
+        \item \MatchRateAll\% of employed workers with a further interview are
+          linked to $t+1$. The rest are kept, to model selection.
+        \item College: completed tertiary education, \ShareCollege\% of
+          workers.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \colhead{Outcome and sample}
+      \textbf{Employment exit}: employed at $t$, not employed at $t+1$.\par
+      {\small\color{muted}Not ``job loss'': retirement, study and care also
+      count.\par}
+      \vspace{2mm}
+
+      {\small
+      \begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}r@{}}
+        \toprule
+        Exit rate per quarter                   & \RawExit\%      \\
+        \quad into unemployment (E$\to$U)       & \RawExitEU\%    \\
+        \quad out of the labour force (E$\to$N) & \RawExitEN\%    \\
+        \quad without college / college         & \RawExitNoCol\% / \RawExitCol\% \\
+        \midrule
+        Person-quarter origins                  & \Nobs           \\
+        Individuals                             & \Nind           \\
+        Quarters, \QfirstLab--\QlastLab         & \Nquarters      \\
+        \bottomrule
+      \end{tabular*}\par}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%==============================================================================
+% 6. Empirical strategy
+%==============================================================================
+\begin{frame}{Empirical strategy}
+  Linear probability model, event-study form, survey weights:
+  \vspace{-1mm}
+  \[
+    Y_{i,t+1} \;=\; \alpha_t + \delta\,\text{College}_i
+      + \sum_{q \neq 2019\text{Q}4} \beta_q
+        \left(\text{College}_i \times \mathbf{1}\{t=q\}\right)
+      + X_{it}'\gamma + \lambda_{s(it)} + \varepsilon_{i,t+1}
+  \]
+  {\footnotesize\color{muted}Fixed effects: quarter, state, urban, gender,
+  race, tenure, occupation, sector. Controls: age, age$^2$, hours, log income,
+  formality, temporary contract, social security.\par}
+  \vspace{4mm}
+
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      \colhead{What we report}
+      \begin{itemize}
+        \item Adjusted exit probability by education and quarter, averaged
+          over workers.
+        \item The gap is exactly $\Delta_q = \delta + \beta_q$.
+        \item Quarter = origin interview $t$. Reference: 2019Q4.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \colhead{Inference}
+      \begin{itemize}
+        \item Two-way clustered by PSU and year-quarter.
+        \item Sup-$t$ bands for all \Nquarters{} quarters (critical value
+          \SuptCrit).
+        \item Quarterly path: descriptive. \hl{Test}: the six-quarter average,
+          by wild bootstrap over quarters and placebo windows.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%==============================================================================
+% 7. Levels, and unadjusted vs adjusted
+%==============================================================================
+\begin{frame}{Exit risk falls for everyone in the window, most without a degree}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.58\textwidth}
+      \includegraphics[width=\linewidth]{fig_levels.pdf}\par
+      {\scriptsize\color{muted}Adjusted probability of employment exit, with
+      95\% bands. Shaded: 2020Q2--2021Q3 (``Mid''). ``Pre'': up to 2019Q4.\par}
+    \end{column}
+    \begin{column}{0.38\textwidth}
+      \colhead{Adjusted exit probability}
+      {\small
+      \begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}rrr@{}}
+                   & Pre          & Mid          & Change              \\
+        \midrule
+        No college & \PreLevNoCol & \MidLevNoCol & $\MidRelNoCol$\% \\
+        College    & \PreLevCol   & \MidLevCol   & $\MidRelCol$\%   \\
+      \end{tabular*}\par}
+      \vspace{5mm}
+      \colhead{Gap, college $-$ no college}
+      {\small
+      \begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}rr@{}}
+                   & Pre            & Mid            \\
+        \midrule
+        Unadjusted & $\DecPreTotal$ & $\DecMidTotal$ \\
+        Adjusted   & $\PreGap$      & $\MidGap$      \\
+      \end{tabular*}\par}
+      \vspace{3mm}
+      {\small Unadjusted, the advantage halves but never reverses. Adjusted,
+      it closes; the point estimate even turns positive.\par}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%==============================================================================
+% 8. The adjusted gap
+%==============================================================================
+\begin{frame}{The adjusted education advantage disappears for six quarters}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.60\textwidth}
+      \includegraphics[width=\linewidth]{fig_gap.pdf}\par
+      {\scriptsize\color{muted}College $-$ no college, adjusted. Dark band:
+      95\% for each quarter. Light band: sup-$t$, valid for all
+      \Nquarters{} quarters at once.\par}
+    \end{column}
+    \begin{column}{0.36\textwidth}
+      \colhead{Adjusted gap by period}
+      {\small
+      \begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}r@{}}
+        Pre-pandemic   & $\PreGap$   \\
+        Onset, 2020Q1  & $\OnsetGap$ \\
+        2020Q2--2021Q3 & $\MidGap$   \\
+        Post-pandemic  & $\PostGap$  \\
+      \end{tabular*}\par}
+      \vspace{5mm}
+      \colhead{Is the window unusual?}
+      \small
+      \begin{itemize}
+        \item Wild bootstrap over quarters: window $p$ \WcbMid; onset
+          $p = \WcbOnset$ (one quarter).
+        \item Placebo: \PlaceboNGE{} of \PlaceboNPre{} pre-pandemic
+          six-quarter windows are as large ($p = \PlaceboPPlacebo$).
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%==============================================================================
+% 9. Common support
+%==============================================================================
+\begin{frame}{On common support the advantage vanishes, but does not reverse}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.56\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \begin{axis}[
+            scale only axis, width=4.7cm, height=3.4cm,
+            xmin=-0.021, xmax=0.024,
+            ymin=0.5, ymax=4.5, y dir=reverse,
+            ytick={1,2,3,4},
+            yticklabels={{All employment\\survey weights},
+                         {All employment\\common support},
+                         {Informal jobs\\survey weights},
+                         {Informal jobs\\common support}},
+            yticklabel style={align=right, font=\small},
+            ytick style={draw=none},
+            xtick={-0.02,-0.01,0,0.01,0.02}, scaled x ticks=false,
+            xticklabel style={font=\small,
+              /pgf/number format/fixed, /pgf/number format/precision=2},
+            xlabel={Adjusted gap, college $-$ no college},
+            xlabel style={font=\small},
+            axis x line*=bottom, axis y line*=left,
+            y axis line style={draw=none},
+            xmajorgrids, grid style={rulegray!60},
+            legend style={at={(0.5,1.03)}, anchor=south, draw=none,
+                          font=\small, legend columns=2,
+                          /tikz/every even column/.append style={column sep=8pt}},
+            clip=false,
+          ]
+          \draw[ink] (axis cs:0,0.5) -- (axis cs:0,4.5);
+          \addplot[forget plot, black!45, line width=1.2pt]
+            coordinates {(\PreGap,1) (\MidGap,1)};
+          \addplot[forget plot, black!45, line width=1.2pt]
+            coordinates {(\TrimPreGap,2) (\TrimMidGap,2)};
+          \addplot[forget plot, black!45, line width=1.2pt]
+            coordinates {(\InformalPreGap,3) (\InformalMidGap,3)};
+          \addplot[forget plot, black!45, line width=1.2pt]
+            coordinates {(\TrimInfPreGap,4) (\TrimInfMidGap,4)};
+          \addplot[only marks, mark=*, mark size=2.3pt,
+                   mark options={fill=white, draw=ink, line width=0.8pt}]
+            coordinates {(\PreGap,1) (\TrimPreGap,2)
+                         (\InformalPreGap,3) (\TrimInfPreGap,4)};
+          \addplot[only marks, mark=*, mark size=2.3pt,
+                   mark options={fill=ink, draw=ink}]
+            coordinates {(\MidGap,1) (\TrimMidGap,2)
+                         (\InformalMidGap,3) (\TrimInfMidGap,4)};
+          \legend{Pre-pandemic, 2020Q2--2021Q3}
+          \node[gaplabel] at (axis cs:\MidGap,1) {$\MidGap$ (\MidGapSE)};
+          \node[gaplabel] at (axis cs:\TrimMidGap,2)
+            {$\TrimMidGap$ (\TrimMidSE)};
+          \node[gaplabel] at (axis cs:\InformalMidGap,3)
+            {$\InformalMidGap$ (\InformalMidGapSE)};
+          \node[gaplabel] at (axis cs:\TrimInfMidGap,4)
+            {$\TrimInfMidGap$ (\TrimInfMidSE)};
+        \end{axis}
+      \end{tikzpicture}\par
+      {\scriptsize\color{muted}Labels: 2020Q2--2021Q3, standard errors in
+      parentheses.\par}
+    \end{column}
+    \begin{column}{0.40\textwidth}
+      \colhead{Who can be compared?}
+      \begin{itemize}
+        \item Off support in the window: \OverlapMidGapOff\% of workers,
+          \OverlapInfOffSupport\% in informal jobs.
+        \item Common support: propensity to hold a degree in
+          $[0.10, 0.90]$. Same estimand, \TrimShare\% of the sample.
+        \item Overlap weights instead: $\OverlapMidGap$.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \vspace{1mm}
+  \takeaway{\textbf{The disappearance survives every weighting. The positive
+    sign comes from comparisons outside common support; we do not build on
+    it.}}
+\end{frame}
+
+%==============================================================================
+% 10. Where and how
+%==============================================================================
+\begin{frame}{Where: informal wage jobs. How: exits from the labour force}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.50\textwidth}
+      \colhead{Adjusted gap in 2020Q2--2021Q3, by position}
+      \centering
+      \begin{tikzpicture}
+        \begin{axis}[
+            scale only axis, width=3.5cm, height=4.4cm,
+            xbar, bar width=11pt, bar shift=0pt,
+            xmin=-0.006, xmax=0.032,
+            ymin=0.4, ymax=5.6, y dir=reverse,
+            ytick={1,2,3,4,5},
+            yticklabels={{Informal\\private employee},
+                         {Informal\\self-employed},
+                         {Formal\\private employee},
+                         {Formal\\self-employed},
+                         {Formal\\public sector}},
+            yticklabel style={align=right, font=\small,
+                              /tikz/text height=1.6ex},
+            ytick style={draw=none},
+            xtick={0,0.01,0.02,0.03}, scaled x ticks=false,
+            xticklabel style={font=\small,
+              /pgf/number format/fixed, /pgf/number format/precision=2},
+            axis x line*=bottom, axis y line*=left,
+            y axis line style={draw=none},
+            xmajorgrids, grid style={rulegray!60},
+            clip=false,
+          ]
+          \addplot[fill=ink, draw=none] coordinates {(\InfPrivMidGap,1)};
+          \addplot[fill=black!25, draw=none]
+            coordinates {(\InfSelfMidGap,2) (\FormPrivMidGap,3)
+                         (\FormSelfMidGap,4) (\FormPubMidGap,5)};
+          \draw[ink] (axis cs:0,0.4) -- (axis cs:0,5.6);
+          \node[anchor=west, font=\scriptsize] at (axis cs:\InfPrivMidGap,1)
+            {$\InfPrivMidGap$};
+          \node[anchor=west, font=\scriptsize] at (axis cs:\InfSelfMidGap,2)
+            {$\InfSelfMidGap$};
+          \node[anchor=west, font=\scriptsize] at (axis cs:\FormPrivMidGap,3)
+            {$\FormPrivMidGap$};
+          \node[anchor=west, font=\scriptsize] at (axis cs:\FormSelfMidGap,4)
+            {$\FormSelfMidGap$};
+          \node[anchor=west, font=\scriptsize] at (axis cs:0,5)
+            {$\FormPubMidGap$};
+        \end{axis}
+      \end{tikzpicture}\par
+      \raggedright
+      {\scriptsize\color{muted}Each position estimated separately, survey
+      weights. Paper figure in the appendix.\par}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \colhead{By destination}
+      {\small
+      \begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}rr@{}}
+                                          & Pre          & Mid          \\
+        \midrule
+        To unemployment (E$\to$U)         & $\PreGapEU$  & $\MidGapEU$  \\
+        Out of labour force (E$\to$N)     & $\PreGapEN$  & $\MidGapEN$  \\
+      \end{tabular*}\par}
+      \vspace{4mm}
+      \small
+      \begin{itemize}
+        \item Informal private employees: from $\InfPrivPreGap$ to
+          $\InfPrivMidGap$. Dependent jobs, where an employer can end the
+          job.
+        \item Exits out of the labour force, not into search.
+        \item We cannot tell a dismissal from a quit or a response to the
+          transfer.
+      \end{itemize}
+      \vspace{1mm}
+      {\scriptsize\color{muted}On common support the informal gap is
+      $\TrimInfMidGap$ (slide~9).\par}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%==============================================================================
+% 11. Decomposition
+%==============================================================================
+\begin{frame}{Composition or within-group risk? Both shrink together}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.55\textwidth}
+      \includegraphics[width=\linewidth]{fig_decomposition.pdf}\par
+      {\scriptsize\color{muted}Unadjusted gap split over job groups
+      (formality $\times$ sector $\times$ occupation), Kitagawa (1955).\par}
+    \end{column}
+    \begin{column}{0.41\textwidth}
+      \colhead{Unadjusted gap}
+      {\small
+      \begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}rrr@{}}
+                     & Pre             & Mid             & Fall              \\
+        \midrule
+        Total        & $\DecPreTotal$  & $\DecMidTotal$  & \DecRawShrink\%   \\
+        Composition  & $\DecPreComp$   & $\DecMidComp$   & \DecCompShrink\%  \\
+        Within group & $\DecPreWithin$ & $\DecMidWithin$ & \DecWithinShrink\% \\
+      \end{tabular*}\par}
+      \vspace{3mm}
+      \small
+      \begin{itemize}
+        \item Both channels fall by about the same share.
+        \item Graduates did move towards riskier job groups, but
+          \RealocShare{} times too little to matter.
+        \item By job group the gap only halves. It closes once workers are
+          also matched on pay, hours, tenure and contract.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%------------------------------------------------------------------------------
+% Still to build (target: ~13 slides, ~15 minutes)
+%   Appendix must include fig_by_position (replaced on slide 10 by a bar
+%   chart from numbers.tex, because the four panels are illegible at slide size)
+%   12 Robustness at a glance (can be skipped)
+%   13 Interpretation and conclusion
+%   Appendix: matching, overlap weights, attrition, placebo, variance, ladder
+%------------------------------------------------------------------------------
+
+\end{document}
