@@ -8,6 +8,11 @@
 % As in paper.tex, every number from the analysis comes from numbers.tex and
 % every figure from analysis/output/figures; nothing from the pipeline is typed
 % by hand. Figures quoted from other sources (OECD, BLS) are cited on the slide.
+%
+% Thirteen slides for the talk, then an appendix of backup slides for the
+% discussion. The appendix tables are the paper's own table files, read
+% straight from analysis/output/tables and scaled to the slide, so they
+% cannot drift from the pipeline.
 %==============================================================================
 
 \documentclass[aspectratio=169,10pt,t]{beamer}
@@ -28,6 +33,28 @@
 \tikzset{gaplabel/.style={above=3pt, font=\scriptsize, fill=white,
   inner sep=1pt}}
 \usepackage{appendixnumberbeamer}
+%------------------------------------------------------------------------------
+% Appendix tables are the paper's own table files, \input unchanged, so that
+% no number is ever typed on a slide. Three things have to go: the float
+% wrapper (a slide is not a page), the caption (the frame title already names
+% the table) and the notes (paragraphs of prose that do not fit at this size).
+% What is left is scaled to the slide by \papertable, which fits the table to
+% the text block in both directions -- beamer's own [shrink] only reacts to
+% vertical overflow, and these tables are wider than they are tall.
+%------------------------------------------------------------------------------
+\usepackage{float}
+\usepackage{threeparttable}
+\usepackage{environ}
+\usepackage{adjustbox}
+\renewenvironment{table}[1][]{}{}
+\RenewEnviron{tablenotes}[1][]{}
+\renewcommand{\caption}[2][]{}
+\newcommand{\papertable}[2][0.74\textheight]{%
+  \begin{adjustbox}{max width=\linewidth, max totalheight=#1, center}%
+    \input{../analysis/output/tables/#2}%
+  \end{adjustbox}}
+% Caption under an appendix figure or table, in the same voice as \source
+\newcommand{\appnote}[1]{\par\vspace{1.5mm}{\scriptsize\color{muted}#1\par}}
 
 \graphicspath{{../analysis/output/figures/}}
 \input{../analysis/output/tables/numbers}
@@ -584,13 +611,323 @@
   \end{columns}
 \end{frame}
 
+%==============================================================================
+% 12. Robustness and selection
+%==============================================================================
+\begin{frame}{Selection does not move it; common support does}
+  \vspace{-1mm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.50\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \begin{axis}[
+            scale only axis, width=3.7cm, height=3.5cm,
+            xmin=-0.018, xmax=0.032,
+            ymin=0.4, ymax=5.6, y dir=reverse,
+            ytick={1,2,3,4,5},
+            yticklabels={{Baseline,\\survey weights},
+                         {Inverse-retention\\weights},
+                         {Unmatched imputed,\\$\delta = \TippingDeltaMin$},
+                         {Common support,\\trimmed},
+                         {Overlap weights}},
+            yticklabel style={align=right, font=\scriptsize},
+            ytick style={draw=none},
+            xtick={-0.01,0,0.01,0.02}, scaled x ticks=false,
+            xticklabel style={font=\scriptsize,
+              /pgf/number format/fixed, /pgf/number format/precision=2},
+            xlabel={Adjusted gap in 2020Q2--2021Q3},
+            xlabel style={font=\scriptsize},
+            axis x line*=bottom, axis y line*=left,
+            y axis line style={draw=none},
+            xmajorgrids, grid style={rulegray!60},
+            clip=false,
+          ]
+          \draw[ink] (axis cs:0,0.4) -- (axis cs:0,5.6);
+          \draw[rulegray, densely dashed]
+            (axis cs:-0.018,3.5) -- (axis cs:0.032,3.5);
+          \addplot[only marks, mark=*, mark size=2.1pt,
+                   mark options={fill=ink, draw=ink}]
+            coordinates {(\BaseMidGap,1) (\IpwMidGap,2) (\TippingFloor,3)};
+          \addplot[only marks, mark=*, mark size=2.1pt,
+                   mark options={fill=white, draw=ink, line width=0.8pt}]
+            coordinates {(\TrimMidGap,4) (\OverlapMidGap,5)};
+          \node[anchor=west, xshift=3pt, font=\scriptsize]
+            at (axis cs:\BaseMidGap,1) {$\BaseMidGap$};
+          \node[anchor=west, xshift=3pt, font=\scriptsize]
+            at (axis cs:\IpwMidGap,2) {$\IpwMidGap$};
+          \node[anchor=west, xshift=3pt, font=\scriptsize]
+            at (axis cs:\TippingFloor,3) {$\TippingFloor$};
+          \node[anchor=east, xshift=-3pt, font=\scriptsize]
+            at (axis cs:\TrimMidGap,4) {$\TrimMidGap$};
+          \node[anchor=east, xshift=-3pt, font=\scriptsize]
+            at (axis cs:\OverlapMidGap,5) {$\OverlapMidGap$};
+        \end{axis}
+      \end{tikzpicture}\par
+      \vspace{1.5mm}
+      {\scriptsize\color{muted}Above the dashed line: panel retention.
+      Below it: common support.\par}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \colhead{Selection into the panel}
+      \small
+      \begin{itemize}\setlength{\itemsep}{1pt}
+        \item Retention in the window is \RetColMid{} for graduates,
+          \RetNoColMid{} without a degree. We lose the higher-risk workers,
+          so the bias runs \hl{against} us.
+        \item Neither moves it: the re-weighting by less than half a
+          thousandth.
+      \end{itemize}
+      \vspace{2mm}
+      \colhead{Specification}
+      \small
+      \begin{itemize}\setlength{\itemsep}{1pt}
+        \item Prime age 25--54, no survey weights, base quarter 2019Q1: the
+          window stays.
+        \item Outcome changed to \emph{being} informal at $t+1$: the
+          gradient widens, $\PreGapInf \to \MidGapInf$.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+
+  \takeaway{\small Common support moves the estimate \textbf{to zero}, not
+    back to the pre-pandemic advantage of $\PreGap$.}
+\end{frame}
+
+%==============================================================================
+% 13. Conclusion
+%==============================================================================
+\begin{frame}{What we take away}
+  \vspace{1mm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      \colhead{What the data show}
+      \small
+      \begin{itemize}\setlength{\itemsep}{1pt}
+        \item Among workers matched on where they work, the education
+          advantage in staying employed \hl{disappeared for six quarters}
+          and then returned. Unadjusted it narrowed but never reversed.
+        \item It happened in \hl{informal wage employment}, through exits
+          out of the labour force rather than into search.
+        \item Composition and within-group risk compressed by about the
+          same proportion, \DecCompShrink\% and \DecWithinShrink\%: not a
+          story about reallocation across sectors.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \colhead{What we can and cannot say}
+      \small
+      \begin{itemize}\setlength{\itemsep}{1pt}
+        \item \textit{Aux\'ilio Emergencial} ran from April 2020 to October
+          2021, bracketing the window almost exactly, and reached exactly
+          these workers.
+        \item But there is no eligibility discontinuity and no
+          pre-determined exposure: \hl{we can date the coincidence, not
+          identify the programme.}
+        \item On common support the gradient stops at zero instead of
+          crossing it. The disappearance is the finding; the sign is not.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \vspace{2mm}
+
+  \takeaway{\small\textbf{The education gradient in job security is not a
+    structural constant.} Where emergency support splits on formality and
+    schooling predicts the channel, the two can come apart.}
+\end{frame}
+
+%==============================================================================
+% Appendix. Backup slides for questions. Every table below is the paper's own
+% table file, read straight from analysis/output/tables, so that nothing here
+% can drift from the pipeline. \papertable scales each one to the slide, so
+% the note below it stays at full size.
+%==============================================================================
+\appendix
+
+\begin{frame}[plain]
+  \vfill
+  \centering
+  {\fontsize{20}{24}\selectfont\bfseries Appendix\par}
+  \vspace{3mm}
+  {\color{muted}Backup slides\par}
+  \vfill
+\end{frame}
+
 %------------------------------------------------------------------------------
-% Still to build (target: ~13 slides, ~15 minutes)
-%   Appendix must include fig_by_position (replaced on slide 10 by a bar
-%   chart from numbers.tex, because the four panels are illegible at slide size)
-%   12 Robustness at a glance (can be skipped)
-%   13 Interpretation and conclusion
-%   Appendix: matching, overlap weights, attrition, placebo, variance, ladder
+\begin{frame}{Robustness of the adjusted college gap}
+  \papertable{tab_robustness}
+  \appnote{The last row changes the outcome, not the sample: an indicator
+    for being informally employed at $t+1$, a destination state rather than
+    a transition.}
+\end{frame}
+
 %------------------------------------------------------------------------------
+\begin{frame}{Specification ladder: the pattern needs the job controls}
+  \papertable[0.78\textheight]{tab_spec_ladder}
+  \appnote{The mid-pandemic gap is still negative through column~(4) and
+    turns positive once tenure, time-varying job characteristics and
+    occupation and sector fixed effects enter.}
+\end{frame}
+
+%------------------------------------------------------------------------------
+\begin{frame}{The two contrasts under every variance estimator}
+  \papertable{tab_vcov_sensitivity}
+  \appnote{Same point estimates throughout; only the variance changes.
+    Clusters: \Npsu{} PSUs, \Nhh{} households, \Nind{} individuals,
+    \Nquarters{} year-quarters. For the onset no asymptotic cluster-robust
+    variance is adequate --- the deviation comes from a single year-quarter
+    --- which is why we read the wild cluster bootstrap instead
+    ($p = \WcbOnset$).}
+\end{frame}
+
+%------------------------------------------------------------------------------
+\begin{frame}{Placebo windows: is a six-quarter run of this size usual?}
+  \papertable{tab_placebo}
+  \appnote{$\tau$ is the coefficient on a window indicator in a regression of
+    the \Nquarters{} quarterly gaps on that indicator, with the quarter as
+    the unit of observation and Newey--West errors. Panel~A varies the end
+    point, which was read off the series rather than fixed in advance.
+    Panel~B is the exercise that matters: \PlaceboNGE{} of \PlaceboNPre{}
+    pre-pandemic windows reach the observed $\tau$, so the placebo $p$ of
+    \PlaceboPPlacebo{} is the floor $1/(1+27)$, not a small number we
+    estimated.}
+\end{frame}
+
+%------------------------------------------------------------------------------
+\begin{frame}{Common support and overlap weighting}
+  \papertable{tab_overlap}
+  \appnote{The propensity to hold a degree is estimated quarter by quarter on
+    the covariates and fixed effects of the main equation. \emph{Trimmed}
+    keeps the survey-weighted estimand and drops only propensities outside
+    $[0.10, 0.90]$; \emph{overlap} keeps every worker but re-centres the
+    estimand on the region where a degree is a coin flip. The two answer
+    different questions and agree: the positive sign sits outside common
+    support.}
+\end{frame}
+
+%------------------------------------------------------------------------------
+\begin{frame}{Adjusted exit probability by labour market position}
+  \centering
+  \includegraphics[height=0.74\textheight]{fig_by_position.pdf}
+  \appnote{Separate estimates by position, survey weights, 95\% bands.
+    Shaded: 2020Q2--2021Q3. This is the figure behind the bar chart on
+    slide~10: levels collapse for both groups, and the two lines meet only
+    among informal private employees.}
+\end{frame}
+
+%------------------------------------------------------------------------------
+\begin{frame}{Adjusted exit probability by formality}
+  \centering
+  \includegraphics[height=0.74\textheight]{fig_formal_informal.pdf}
+  \appnote{Mid-pandemic adjusted gap: \FormalMidGap{} formal (from
+    \FormalPreGap), \InformalMidGap{} informal (from \InformalPreGap).}
+\end{frame}
+
+%------------------------------------------------------------------------------
+\begin{frame}{Adjusted exit probability by gender and race}
+  \centering
+  \includegraphics[height=0.74\textheight]{fig_by_demographics.pdf}
+  \appnote{Mid-pandemic adjusted gap: men \MenMidGap, women \WomenMidGap;
+    White \WhiteMidGap, non-White \NonWhiteMidGap. The closing is larger for
+    women and for non-White workers, the groups more exposed to informal
+    employment.}
+\end{frame}
+
+%------------------------------------------------------------------------------
+\begin{frame}{The gap in every segment we cut}
+  \papertable[0.80\textheight]{tab_heterogeneity}
+  \appnote{Each cell is a separate estimation on that subsample.}
+\end{frame}
+
+%------------------------------------------------------------------------------
+\begin{frame}{Panel retention over time}
+  \centering
+  \includegraphics[height=0.72\textheight]{fig_retention.pdf}
+  \appnote{Share of employed workers linked into $t+1$. Retention drops for
+    everyone when fieldwork moved to the telephone in 2020Q1 and recovers
+    only partly. Overall \RetOverall; the college difference is
+    \RetDiffPre{} before the pandemic, \RetDiffOnset{} at the onset and
+    \RetDiffMid{} through the window.}
+\end{frame}
+
+%------------------------------------------------------------------------------
+\begin{frame}{Who leaves the panel}
+  \papertable{tab_attrition}
+  \appnote{Panel~A excludes the fifth interview, a scheduled exit rather than
+    attrition. Those we lose are the higher-risk workers.}
+\end{frame}
+
+%------------------------------------------------------------------------------
+\begin{frame}{Re-weighting by the inverse probability of being matched}
+  \papertable{tab_ipw}
+  \appnote{A separate logit per quarter on education, demographics, job
+    characteristics and state, occupation and sector fixed effects gives each
+    worker a probability of being matched forward; the survey weight is
+    divided by it, trimmed at 0.05. Four decimals, because the re-weighting
+    moves the mid-pandemic gap by less than half a thousandth.}
+\end{frame}
+
+%------------------------------------------------------------------------------
+\begin{frame}{How far from missing-at-random would the unmatched have
+    to be?}
+  \papertable{tab_tipping}
+  \appnote{Every unmatched origin is given an imputed outcome, then shifted
+    in log-odds for graduates only. Negative $\delta$ makes unmatched
+    graduates leave employment less often than their characteristics imply
+    --- the direction that works against us. There is no tipping point:
+    driving their imputed exit probability from \TippingRateMAR{} to
+    essentially zero still leaves the gap at \TippingFloor.}
+\end{frame}
+
+%------------------------------------------------------------------------------
+\begin{frame}{The zero-gap frontier}
+  \centering
+  \includegraphics[height=0.72\textheight]{fig_attrition_frontier.pdf}
+  \appnote{Which pairs of unobserved exit rates for unmatched graduates and
+    non-graduates would leave no education gap at all. This replaces a single
+    breakdown value, which would need one retention rate common to both
+    groups: over the window they are \RetColMid{} and \RetNoColMid.}
+\end{frame}
+
+%------------------------------------------------------------------------------
+\begin{frame}{Performance of the stage-3 panel identification}
+  \papertable{tab_matching}
+  \appnote{\textit{Data Zoom} stage 3: link on household, sex and date of
+    birth; donate birth dates across a respondent's interviews; resolve the
+    rest with a fuzzy match on the date of birth that never puts two
+    interviews of the same quarter under one person. Computed on the whole
+    panel population and committed to the repository, so this table builds
+    without the micro-data.}
+\end{frame}
+
+%------------------------------------------------------------------------------
+\begin{frame}{Composition and within-group decomposition}
+  \papertable{tab_decomposition}
+  \appnote{Kitagawa (1955) standardisation; intervals from a two-way
+    pigeonhole bootstrap over PSUs and quarters, \BDecomp{} replications.
+    The onset is a single quarter, so it carries no interval.}
+\end{frame}
+
+%------------------------------------------------------------------------------
+\begin{frame}{Decomposition: reference conventions and reallocation}
+  \papertable{tab_decomp_variants}
+  \appnote{All four conventions agree to within 0.001, so the reference
+    choice does no work. The reallocation index holds exit rates fixed and
+    lets only allocation move: both groups shifted towards job groups that
+    were riskier before the pandemic, and graduates shifted more --- but by
+    about a twentieth of the pre-pandemic gap of \DecPreTotal.}
+\end{frame}
+
+%------------------------------------------------------------------------------
+\begin{frame}{Adjusted margins by destination and period}
+  \papertable[0.78\textheight]{tab_main_margins}
+  \appnote{Panels separate the two destinations: the closing runs through
+    exits out of the labour force, not into measured unemployment.}
+\end{frame}
+
+%------------------------------------------------------------------------------
+\begin{frame}{Descriptive statistics}
+  \papertable[0.80\textheight]{tab_descriptives}
+  \appnote{Survey-weighted, on the matched origins used for estimation.}
+\end{frame}
 
 \end{document}

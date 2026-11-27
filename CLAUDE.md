@@ -441,6 +441,54 @@ algorithm, kept so the two vintages can be compared.
 - `legacy/` directories (under `build/code` and `analysis/code`) are provenance,
   not live code.
 
+## The ANPEC slides
+
+`latex/slides_anpec2026.tex` is the talk for ANPEC 2026 (Area 13, session of
+16 December 2026; four papers, about 15 minutes each). Compile from `latex/`
+with `latexmk -pdf slides_anpec2026.tex`. The PDF is a build artefact and is
+git-ignored, like the manuscript.
+
+Thirteen slides carry the talk — motivation, Brazil's split policy response,
+the paper in one slide, data, strategy, levels, the adjusted gap, common
+support, where and how, the decomposition, robustness and selection,
+conclusion — followed by twenty appendix slides for the discussion.
+
+**The paper's rule holds on a slide too: no number is typed by hand.** Macros
+come from `numbers.tex`, figures from `analysis/output/figures`, and the
+appendix tables are the paper's own files under `analysis/output/tables`,
+`\input` unchanged. Three things a table built for a page cannot carry onto a
+slide are suppressed in the preamble — the `table` float wrapper, `\caption`
+(the frame title already names the table) and `tablenotes` (paragraphs of
+prose) — and a short hand-written `\appnote` takes the notes' place. Figures
+quoted from elsewhere, the OECD and BLS numbers on the motivation slide, are
+cited on the slide itself.
+
+Three things are deliberate and should survive edits:
+
+- **Beamer's `[shrink]` is not enough, and it fails silently.** It reacts to
+  vertical overflow only, and these tables are wider than they are tall, so
+  the `Obs.` column simply ran off the right edge with nothing in the log to
+  say so. `\papertable` wraps each table in an `adjustbox` with `max width`
+  and `max totalheight`, which fits both directions and leaves the note under
+  the table at full size; its optional first argument raises the height budget
+  for the tall tables whose note is one line.
+- **Slide 10 does not use `fig_by_position`.** The four panels are illegible
+  at slide size, so the slide draws a bar chart from the `numbers.tex` macros
+  and the paper figure goes to the appendix.
+- **Slide 12 states the paper's position on common support, not a hedge.** The
+  selection corrections (inverse-retention weights, imputing an outcome for
+  every unmatched origin) leave the mid-pandemic gap in place; trimming to
+  common support and overlap weighting take it to zero. Same reading as
+  **Common support** above: do not reframe the talk around the reversal.
+
+A few robustness numbers that the paper's own table carries — prime age,
+unweighted, base quarter 2019Q1 — have no macro in `numbers.tex`, and
+`analysis/output/estimates/` is a git-ignored cache that need not exist on the
+machine compiling the slides. Rather than type them, slide 12 states those
+variants qualitatively and the full `tab_robustness` goes to the appendix,
+read from the pipeline file. Add macros to `09_paper_numbers.R` if a later
+slide needs one of them on its face.
+
 ## Lessons from the referee round (2026-07-30)
 
 Three bugs cost hours; all three are the same shape — something silently
@@ -506,3 +554,7 @@ succeeded with the wrong value.
   Engbom et al. 2022). `paper_anpec.tex` carries the same corrections (the
   ANPEC submission itself is commit `576a794`) and now compiles to 21 pages
   against its 20-page cap; the blind build stays at 20.
+- **Slides for the ANPEC talk are complete** (`latex/slides_anpec2026.tex`,
+  33 pages: 13 for the talk, 20 in the appendix). They are built on the same
+  `numbers.tex` and the same table files as the paper, so re-running the
+  analysis updates them without an edit. See **The ANPEC slides** above.
